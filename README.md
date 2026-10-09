@@ -56,7 +56,7 @@ mcp.Register(srv, mcp.Tool{Name: "log_meal", Description: "Log a meal.", Write: 
 router.Handle("/mcp", srv.Handler())
 ```
 
-Return `mcp.Image(bytes, "image/png")`, `mcp.Text("...")` or a combination with `.With(...)` when a tool's output is not one JSON value. A returned `error` reaches the agent as a tool error (`isError: true`) it can read and correct; protocol errors are reserved for malformed requests.
+Return `mcp.Image(bytes, "image/png")`, `mcp.Resource("file:///report.pdf", "application/pdf", bytes)`, `mcp.Text("...")` or a combination with `.With(...)` when a tool's output is not one JSON value. A returned `error` reaches the agent as a tool error (`isError: true`) it can read and correct; protocol errors are reserved for malformed requests.
 
 Connecting a client:
 

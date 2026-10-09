@@ -56,6 +56,9 @@ func testServer(t *testing.T) http.Handler {
 	Register(s, Tool{Name: "picture", Description: "An image."}, func(context.Context, struct{}) (Result, error) {
 		return Image([]byte{0x89, 'P', 'N', 'G'}, "image/png"), nil
 	})
+	Register(s, Tool{Name: "document", Description: "A file."}, func(context.Context, struct{}) (Result, error) {
+		return Text("report.pdf (1 KB)").With(Resource("file:///report.pdf", "application/pdf", []byte("%PDF"))), nil
+	})
 	Register(s, Tool{Name: "save", Description: "Change something.", Write: true, Destructive: true}, func(ctx context.Context, in greetIn) (map[string]any, error) {
 		if in.Name == "fail" {
 			return nil, errors.New("could not save fail")
@@ -191,6 +194,12 @@ func TestCallsAndContent(t *testing.T) {
 	img := result(t, res)["content"].([]any)[0].(map[string]any)
 	if img["type"] != "image" || img["mimeType"] != "image/png" || img["data"] != "iVBORw==" {
 		t.Fatalf("image: %v", img)
+	}
+	_, res, _ = call(t, h, "r", `{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"document","arguments":{}}}`)
+	blocks := result(t, res)["content"].([]any)
+	doc := blocks[1].(map[string]any)["resource"].(map[string]any)
+	if len(blocks) != 2 || doc["mimeType"] != "application/pdf" || doc["blob"] != "JVBERg==" || doc["uri"] != "file:///report.pdf" {
+		t.Fatalf("resource: %v", blocks)
 	}
 	_, res, _ = call(t, h, "w", `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"save","arguments":{"name":"fail"}}}`)
 	r = result(t, res)

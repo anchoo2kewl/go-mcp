@@ -24,6 +24,12 @@ func Image(data []byte, mimeType string) Result {
 	return Result{content: []sdk.Content{&sdk.ImageContent{Data: data, MIMEType: mimeType}}}
 }
 
+// Resource is a result carrying a file, such as a PDF, as an embedded
+// resource. uri names it (e.g. "file:///report.pdf").
+func Resource(uri, mimeType string, data []byte) Result {
+	return Result{content: []sdk.Content{&sdk.EmbeddedResource{Resource: &sdk.ResourceContents{URI: uri, MIMEType: mimeType, Blob: data}}}}
+}
+
 // With appends another block from a second result.
 func (r Result) With(other Result) Result {
 	r.content = append(r.content, other.content...)
