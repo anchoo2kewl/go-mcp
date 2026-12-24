@@ -271,6 +271,10 @@ func TestStatelessProtocol2026(t *testing.T) {
 		if status != http.StatusOK || header.Get("Mcp-Session-Id") != "" {
 			t.Fatalf("%s: status %d session %q", method, status, header.Get("Mcp-Session-Id"))
 		}
-		result(t, res)
+		text := asJSON(result(t, res))
+		want := map[string]string{"server/discover": `"2026-07-28"`, "tools/list": `"greet"`}[method]
+		if !strings.Contains(text, want) || strings.Contains(text, `"save"`) {
+			t.Fatalf("%s: %s", method, text)
+		}
 	}
 }
