@@ -261,3 +261,16 @@ func asJSON(v any) string {
 	b, _ := json.Marshal(v)
 	return string(b)
 }
+
+func TestStatelessProtocol2026(t *testing.T) {
+	h := testServer(t)
+	meta := `"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"t","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}`
+	for _, method := range []string{"server/discover", "tools/list"} {
+		status, res, header := call(t, h, "r", `{"jsonrpc":"2.0","id":1,"method":"`+method+`","params":{`+meta+`}}`,
+			"MCP-Protocol-Version", "2026-07-28", "Mcp-Method", method)
+		if status != http.StatusOK || header.Get("Mcp-Session-Id") != "" {
+			t.Fatalf("%s: status %d session %q", method, status, header.Get("Mcp-Session-Id"))
+		}
+		result(t, res)
+	}
+}
